@@ -32,11 +32,11 @@ export const MainNavBar: React.FunctionComponent<NavProps> = (props: NavProps) =
         return <Nav>
             <UncontrolledDropdown nav inNavbar data-testid="bookDropdown">
                 <DropdownToggle nav caret>{getBookName()}</DropdownToggle>
-                <DropdownMenu right>
+                <DropdownMenu end>
                     {books.map((book, index) => {
                         return <DropdownItem
                         key={index}
-                        toggle={false}
+                        toggle={true}
                         onClick={() => selectBook(book._id as string)}>
                         {book.name}
                     </DropdownItem>

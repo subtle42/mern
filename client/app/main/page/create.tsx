@@ -23,7 +23,7 @@ interface Props {}
 
 export const CreatePageButton: React.FunctionComponent<Props> = (props: Props) => {
     const bookdId = store.getState().books.selected
-    const { register, reset, formState: { errors, isDirty } , getValues} = useForm<IPageInput>({
+    const { register, reset, formState: { errors, isDirty } , getValues, handleSubmit} = useForm<IPageInput>({
         resolver: PageInputResolver,
         mode: 'onChange',
         reValidateMode: 'onChange',
@@ -45,8 +45,6 @@ export const CreatePageButton: React.FunctionComponent<Props> = (props: Props) =
     }
 
     const runSubmit:SubmitHandler<IPageInput> = async(data) => {
-        console.log(getValues('name'))
-        console.log('going to create', data)
         const pageId = await createPage(data)
         selectPage(pageId)
         myNotifActions.notify('success', `Created page: ${data.name}`)
@@ -57,9 +55,7 @@ export const CreatePageButton: React.FunctionComponent<Props> = (props: Props) =
     const getModalTemplate = (): React.JSX.Element => {
         return <Modal size='sm' isOpen={isOpen} data-testid='addPageModal'>
             <ModalHeader>Create Page</ModalHeader>
-            <form onSubmit={() => {
-                console.log('testing')
-                runSubmit(getValues())}} noValidate={true}>
+            <form onSubmit={handleSubmit(runSubmit)} noValidate={true}>
             <ModalBody>
                 <FormGroup>
                     <Label>Name:</Label>

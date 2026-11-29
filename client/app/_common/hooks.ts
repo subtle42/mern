@@ -50,7 +50,7 @@ export const useSelected = (namespace: string): string => {
             setData(newData)
         })
         return () => unsubscribe()
-    }, [namespace])
+    })
 
     return data
 }

@@ -8,6 +8,7 @@ export default defineConfig({
             slowMo: process.env.CI ? undefined: 1000
         }
     },
+    timeout: process.env.CI ? 2_000 : 10_000,
     reporter: process.env.CI ? [['github'], ['html']] : 'list',
     projects: [
         {name: 'setup-chromium', testMatch: /.*\.setup\.ts/, use: {...devices["Desktop Chrome"]}},

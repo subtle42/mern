@@ -4,12 +4,30 @@ import { IBook } from '@mern/server/api/book/model'
 import { joinRoom } from '../socket'
 import { bookCmds } from './reducer'
 import { myNotifActions } from '../notifications/actions'
+import { selectPage } from '../pages/actions'
 
 
-export const selectBook = (id: string) => {
+export const selectBook = async(id: string) => {
     store.dispatch(bookCmds.select(id))
     joinRoom('pages', id)
+    await waitForNewPages()
+    const current = store.getState().pages.list
+    if (current.length === 0) return
+    selectPage(current[0]._id as string)
 }
+
+const waitForNewPages = (): Promise<void> => {
+    const current = store.getState().pages.list
+    return new Promise((resolve) => {
+        const unsubcribe = store.subscribe(() => {
+            const newList = store.getState().pages.list
+            if (current === newList) return
+            unsubcribe()
+            resolve()
+        })
+    })
+}
+
 
 export const createBook = async(name: string) => {
     return runAction(axios.post<string>(`/api/books`, { name }))

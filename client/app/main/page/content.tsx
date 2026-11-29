@@ -7,7 +7,7 @@ import {Widget} from '../widget/widget'
 import { usePage } from '../../_common/hooks'
 import { store } from '../../../data/store'
 import { updatePage } from '../../../data/pages/actions'
-import { queryWidget, setWidgetSize } from '../../../data/widgets/actions'
+import { setWidgetSize } from '../../../data/widgets/actions'
 
 interface Props {}
 

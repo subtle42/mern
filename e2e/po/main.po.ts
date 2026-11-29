@@ -17,6 +17,7 @@ export const buildMainPo = (page: Page) => {
             dropdown: {
                 getOpenBtn: () => page.getByTestId('bookDropdown'),
                 getList: () => page.getByRole('menuitem'),
+                selectBook: (name: string) => page.getByRole('menuitem', {name}),
                 getAddBtn: () => page.getByText('Add Book')
             },
             addModal: {
@@ -35,7 +36,12 @@ export const buildMainPo = (page: Page) => {
             }
         },
         page: {
-
+            getAddBtn: () => page.locator('.nav-link').locator('.fa-plus'),
+            addModal: {
+                getCreateBtn: () => page.getByRole('button', {name: 'Create'}),
+                getCancelBtn: () => page.getByRole('button', {name: 'Cancel'}),
+                getNameInput: () => page.getByPlaceholder('Enter Name')
+            }
         },
         goto: () => {},
     }

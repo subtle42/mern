@@ -5,7 +5,7 @@ import { createSlice } from '@reduxjs/toolkit'
 
 class BookStore extends GenericStore {
     list: IBook[] = []
-    selected?: string
+    declare selected?: string
 }
 
 export const BookSlice = createSlice({

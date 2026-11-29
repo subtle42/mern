@@ -74,6 +74,7 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
     }
 
     const getFormTemplate = (): React.JSX.Element => {
+        if (!isOpen) return <div></div>
         return <div>
             <Row>
                 <Col xs={6}>

@@ -30,23 +30,17 @@ export const ContentComponent: React.FunctionComponent<void> = () => {
         return <Redirect to='/about'/>
     }
 
-    // Select first page if selected page does NOT exist
-    if (pages.length > 0
-        && !pages.find(page => page._id === selected)) {
-        selectPage(pages[0]._id)
-    }
-
     const isSelected = (page: IPage): boolean => {
         if (!selected) return false
         return selected === page._id
     }
 
-    const getRemoveButton = (page: IPage): JSX.Element|undefined => {
+    const getRemoveButton = (page: IPage): React.JSX.Element|undefined => {
         if (pages.length === 1) return
         return <DeletePageButton pageName={page.name} _id={page._id} />
     }
 
-    const buildTabs = (): JSX.Element[] => {
+    const buildTabs = (): React.JSX.Element[] => {
         if (!pages) return []
 
         return pages.map((page, index) => {

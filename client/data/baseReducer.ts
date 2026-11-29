@@ -36,6 +36,6 @@ export const factory = {
         return new GenericStore() as any
     },
     joinRoom: (state, {payload}: PayloadAction<void>) => {
-        return { ...state, list: [] }
+        return { ...state, list: [], selected: undefined }
     }
 }
