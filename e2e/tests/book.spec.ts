@@ -56,6 +56,12 @@ test.describe('Creating book', () => {
 
 test.describe('Updating book', () => {
     let mainPage: ReturnType<typeof buildMainPo>
+    const testBook = `updateBook_${generateRandomString()}`
+    const newBookName = `newName_${generateRandomString()}`
+
+    test.beforeAll(async() => {
+        await createBook(testBook)
+    })
 
     test.beforeEach(async({page}) => {
         mainPage = buildMainPo(page)
@@ -84,28 +90,26 @@ test.describe('Updating book', () => {
         })
 
         test('clicking edit button should open second edit screen', async({page}) => {
-            await mainPage.book.editModal.getEditBtn('testbook').click()
-            await expect(mainPage.book.editModal.getNameInput()).toHaveValue('testbook')
+            await mainPage.book.editModal.getEditBtn(testBook).click()
+            await expect(mainPage.book.editModal.getNameInput()).toHaveValue(testBook)
         })
 
         test.describe('edit form', () => {
-            const newName = 'editbookname'
-
             test.beforeEach(async() => {
-                await mainPage.book.editModal.getEditBtn('testbook').click()
+                await mainPage.book.editModal.getEditBtn(testBook).click()
             })
 
             test('it should not save change if canceled', async() => {
-                await mainPage.book.editModal.getNameInput().fill(newName)
+                await mainPage.book.editModal.getNameInput().fill(newBookName)
                 await mainPage.book.editModal.getCancelBtn().click()
-                await expect(mainPage.book.editModal.getEditBtn('testbook')).toHaveCount(1)
+                await expect(mainPage.book.editModal.getEditBtn(testBook)).toHaveCount(1)
             })
 
             test('should save if form is valid', async({page}) => {
-                await mainPage.book.editModal.getNameInput().fill(newName)
+                await mainPage.book.editModal.getNameInput().fill(newBookName)
                 await mainPage.book.editModal.getSaveBtn().click()
                 await page.waitForResponse(res => res.request().method() === 'PUT')
-                expect(await page.getByText(newName).count()).toBeGreaterThan(0)
+                expect(await page.getByText(newBookName).count()).toBeGreaterThan(0)
             })
         })
     })
