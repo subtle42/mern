@@ -29,6 +29,7 @@ test.describe('login page', () => {
         await loginPage.getEmail().fill('test@test.com')
         await loginPage.getPassword().fill('test')
         await loginPage.getSignInBtn().click()
+        await page.waitForTimeout(100)
         expect(page.url().split('/')[3]).toEqual('about')
         // Saving token to use in other tests
         await page.context().storageState({ path: `./auth.json` });

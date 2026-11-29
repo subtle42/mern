@@ -38,6 +38,7 @@ test.describe('Creating book', () => {
         test('should create new book and select if successful', async({page}) => {
             await mainPage.book.addModal.getNameInput().fill('e2e book')
             await mainPage.book.addModal.getCreateBtn().click()
+            await page.waitForResponse(res => res.request().method() === 'POST')
             expect(await page.getByText('e2e book').count()).toBeGreaterThan(0)
         })
 
@@ -103,6 +104,7 @@ test.describe('Updating book', () => {
             test('should save if form is valid', async({page}) => {
                 await mainPage.book.editModal.getNameInput().fill(newName)
                 await mainPage.book.editModal.getSaveBtn().click()
+                await page.waitForResponse(res => res.request().method() === 'PUT')
                 expect(await page.getByText(newName).count()).toBeGreaterThan(0)
             })
         })

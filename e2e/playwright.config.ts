@@ -3,9 +3,9 @@ import { defineConfig, devices } from "playwright/test";
 
 export default defineConfig({
     use: {
-        headless: true,
+        headless: process.env.CI ? true : false,
         launchOptions: {
-            slowMo: 1000
+            slowMo: process.env.CI ? undefined: 1000
         }
     },
     reporter: process.env.CI ? [['github'], ['html']] : 'list',
