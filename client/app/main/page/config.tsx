@@ -20,7 +20,7 @@ import './page.css'
 import { store } from '../../../data/store'
 // import { IPage } from '@mern/server/api/page/model'
 import { myNotifActions } from '../../../data/notifications/actions'
-import { useForm } from 'react-hook-form'
+import { SubmitHandler, useForm } from 'react-hook-form'
 import { handleRegister, hasErorrs, MyInput } from '../utils'
 import { updatePage } from '../../../data/pages/actions'
 import { IPage, PageResolver} from '../../mySchemas'
@@ -60,14 +60,13 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
         setOpen(true)
     }
 
-    const close = () => {
-        if (hasErorrs(errors)) return
-        const data = getValues()
+    const close: SubmitHandler<IPage> = async(data) => {
         const page = store.getState().pages.list.find(page => page._id === selectedPage) as IPage
-        updatePage({...page, ...data})
-        .then(() => myNotifActions.notify('success', 'Page updated'))
-        .then(() => setOpen(false))
-        .catch(err => myNotifActions.notify('danger', err.message))
+        if (!page) return console.error(`unable to find page: ${selectedPage} to update`)
+        await updatePage({...page, ...data})
+        myNotifActions.notify('success', 'Page updated')
+        setOpen(false)
+        // .catch(err => myNotifActions.notify('danger', err.message))
     }
 
     const toggleTooltip = (loc: string): void => {
@@ -77,7 +76,7 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
 
     const getFormTemplate = (): React.JSX.Element => {
         if (!isOpen) return <div></div>
-        return <div>
+        return <form onSubmit={handleSubmit(close)}>
             <Row>
                 <Col xs={6}>
                     <FormGroup>
@@ -117,12 +116,7 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
                                     type='number'
                                     min={0}
                                     max={100}
-                                    register={() => register('gridConfig.margin.0', handleRegister({
-                                        required: true,
-                                        min: 0,
-                                        valueAsNumber: true,
-                                        max: 100
-                                    }))}
+                                    register={() => register('gridConfig.margin.0', handleRegister({valueAsNumber: true}))}
                                     invalid={errors.gridConfig?.margin ? !!errors.gridConfig?.margin[0]?.message : false}
                                 />
                                 <FormFeedback>{errors.gridConfig?.margin && errors.gridConfig?.margin[0]?.message}</FormFeedback>
@@ -177,7 +171,7 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
                                     register={() => register('gridConfig.containerPadding.1', handleRegister({
                                         required: true,
                                         min: 0,
-                                valueAsNumber: true,
+                                        valueAsNumber: true,
                                         max: 100
                                     }))}
                                     invalid={errors.gridConfig?.containerPadding ? !!errors.gridConfig?.containerPadding[1]?.message : false} 
@@ -226,25 +220,9 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
                     </FormGroup>
                 </Col>
                 <Col xs={4} style={{ paddingLeft: 0 }}>
-                    {/* <FormGroup switch>
-                        <MyInput
-                            type='switch'
-                            register={() => register('preventCollision')}
-                        />
-                        <Label>No Collision</Label>
-                            <FontAwesome
-                                name='question-circle'
-                                id='rearrangeable-tip'
-                                style={{ marginLeft: 10 }}/>
-                            <Tooltip isOpen={tips.rearrangeable}
-                                toggle={() => toggleTooltip('rearrangeable')}
-                                target='rearrangeable-tip'>
-                                Grid items won't change position when being dragged over.
-                            </Tooltip>
-                    </FormGroup> */}
                 </Col>
             </Row>
-        </div>
+        </form>
     }
 
     const getModal = (): React.JSX.Element => {
@@ -256,9 +234,9 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
                 {getFormTemplate()}
             </ModalBody>
             <ModalFooter>
-                <Button color='primary'
-                    disabled={hasErorrs(errors)}
-                    onClick={() => close()}>
+                <Button type='submit'
+                    color='primary'
+                    disabled={hasErorrs(errors)}>
                     Save
                 </Button>
                 <Button color='secondary'

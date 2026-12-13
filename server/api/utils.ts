@@ -26,7 +26,7 @@ const getInfo = (type: SchemaType) => {
     const res =  {type: getType(type)}
     if (res.type === 'object') return getObj(type)
     if (res.type === 'array') return getArr(type)
-    return res
+    return singleValidator(type, res)
 }
 
 const getArr = (input: SchemaType) => {
@@ -40,6 +40,7 @@ const getArr = (input: SchemaType) => {
         type: 'array',
         items: getInfo(input.getEmbeddedSchemaType())
     }
+
     return res
 }
 
@@ -73,9 +74,24 @@ export const myJsonTransform = (tmp: Schema) => {
     return res
 }
 
+const singleValidator = (type: SchemaType, res: any) => {
+    Object.entries(type.options).forEach(([key, val]) => {
+        if (key === 'max') res = {...res, maximum: val}
+        if (key === 'min') res = {...res, minimum: val}
+        if (key === 'maxLength') res = {...res, maxLength: val}
+        if (key === 'minLength') res = {...res, minLength: val}
+        if (key === 'minItems') res = {...res, minItems: val}
+        if (key === 'maxItems') res = {...res, maxItems: val}
+    })
+    return res
+}
+
 const setValidators = (path: string, type: SchemaType, res: any) => {
     Object.entries(type.options).forEach(([key, val]) => {
-        if (key === 'required' && val === true) res.required.push(path)
+        if (key === 'required' && val === true) {
+            if (!res.required) res.required = []
+            res.required.push(path)
+        } 
         if (key === 'max') res.properties[path] = {...res.properties[path], maximum: val}
         if (key === 'min') res.properties[path] = {...res.properties[path], minimum: val}
         if (key === 'maxLength') res.properties[path] = {...res.properties[path], maxLength: val}
