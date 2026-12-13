@@ -1,6 +1,6 @@
 import { CreatePageButton } from './create'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { setupServer } from 'msw/node'
 import { setSelectedBook } from '../../../testUtils'
 import { http, HttpResponse } from 'msw'
@@ -9,6 +9,8 @@ import userEvent from '@testing-library/user-event';
 
 const createBtnId = 'addPageBtn'
 const modalId = 'addPageModal'
+const bookId = 'iwelijawelkna'
+
 
 describe('Page Add component', () => {
     const mockServer = setupServer()
@@ -17,6 +19,7 @@ describe('Page Add component', () => {
     beforeAll(() => mockServer.listen({onUnhandledFrame: 'error'}))
 
     beforeEach(() => {
+        setSelectedBook(bookId)
         render(<CreatePageButton />)
     })
 
@@ -74,33 +77,20 @@ describe('Page Add component', () => {
 
         describe('on success', () => {
             const pageName = 'aoiwevalwe'
-            const bookId = 'iubnjl'
-
-            beforeEach(async() => {
-                act(() => setSelectedBook(bookId))
-            })
             
-            it.skip('should send a REST call', async() => {
-                const input = await screen.findByPlaceholderText<HTMLInputElement>('Enter Name')
-                // await waitFor(async() => {
-                    //     const btn = await screen.findByText<HTMLInputElement>('Create')
-                    //     return expect(btn.disabled).toBe(false)
-                    // })
+            it('should send a REST call', async() => {
                 const mySpy = vi.fn()
                 mockServer.use(http.post('/api/pages', async({request}) => {
                     const data = await request.json()
                     mySpy(data)
-                    return new HttpResponse(JSON.stringify(data))
+                    return new HttpResponse('')
                 }))
+                const input = await screen.findByPlaceholderText<HTMLInputElement>('Enter Name')
                 await user.type(input, pageName)
-                await waitFor(() => expect(input.value).not.equal(""))
-                console.log('value', input.value)
                 const createBtn = await screen.findByText<HTMLButtonElement>('Create')
-                console.log('value', input.value)
-                fireEvent.click(createBtn)
-                console.log('value', input.value)
+                await user.click(createBtn)
                 await waitFor(() => expect(mySpy).toHaveBeenCalled())
-                expect(mySpy).toHaveBeenCalledWith({})
+                expect(mySpy).toHaveBeenCalledWith({bookId, name: pageName})
             })
 
             // xit('should close the modal on success', () => {
