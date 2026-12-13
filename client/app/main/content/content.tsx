@@ -57,7 +57,7 @@ export const ContentComponent: React.FunctionComponent<void> = () => {
     }
 
     return <div>
-        <PageConfigButton _id={selected} />
+        <PageConfigButton />
         <EditSourceButton />
         <EditBookButton />
         <WidgetCreateButton />

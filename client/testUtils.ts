@@ -34,7 +34,7 @@ export const setUser = (item) => {
 export const pages = {
     upsert: (page: IPage) => addItemToStore('pages', page),
     remove: (id: string) => console.warn(''),
-    select: (id: string) => console.warn('')
+    select: (id: string) => setSelected('pages', id)
 }
 
 export const waitATick = (wait?: number): Promise<void> => {

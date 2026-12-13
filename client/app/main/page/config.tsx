@@ -15,7 +15,7 @@ import CardTitle from 'reactstrap/lib/CardTitle'
 import FontAwesome from 'react-fontawesome'
 
 
-import { usePages } from '../../_common/hooks'
+import { usePages, useSelected } from '../../_common/hooks'
 import './page.css'
 import { store } from '../../../data/store'
 // import { IPage } from '@mern/server/api/page/model'
@@ -25,9 +25,7 @@ import { handleRegister, hasErorrs, MyInput } from '../utils'
 import { updatePage } from '../../../data/pages/actions'
 import { IPage, PageResolver} from '../../mySchemas'
 
-interface Props {
-    _id?: string
-}
+interface Props {}
 
 
 export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) => {
@@ -46,11 +44,16 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
         rearrangeable: false
     })
     const pages = usePages()
+    const selectedPage = useSelected('pages')
 
     const open = () => {
-        const toEdit = store.getState().pages.list.find(page => page._id === props._id) as IPage
+        if (!selectedPage) {
+            console.warn(`Unable to find a selected page.`)
+            return
+        }
+        const toEdit = store.getState().pages.list.find(page => page._id === selectedPage) as IPage
         if (!toEdit) {
-            console.warn(`Unable to find page: ${props._id}`)
+            console.warn(`Unable to find page: ${selectedPage}`)
             return
         }
         reset(toEdit)
@@ -60,8 +63,7 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
     const close = () => {
         if (hasErorrs(errors)) return
         const data = getValues()
-        console.log('page', data)
-        const page = store.getState().pages.list.find(page => page._id === props._id) as IPage
+        const page = store.getState().pages.list.find(page => page._id === selectedPage) as IPage
         updatePage({...page, ...data})
         .then(() => myNotifActions.notify('success', 'Page updated'))
         .then(() => setOpen(false))
@@ -268,7 +270,7 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
     }
 
     return <div hidden={pages.length === 0}>
-        <div className='fixed-plugin' onClick={() => open()}>
+        <div data-testid="pageConfigBtn" className='fixed-plugin' onClick={() => open()}>
             <FontAwesome style={{ paddingTop: 6 }} size='2x' name='cog' />
         </div>
         {getModal()}
