@@ -43,8 +43,8 @@ export const ConfirmModal: React.FunctionComponent<Props> = (props: Props) => {
             <ModalHeader>{props.header}</ModalHeader>
             <ModalBody>{props.message}</ModalBody>
             <ModalFooter>
-                <Button onClick={cancel} color='secondary'>Cancel</Button>
                 <Button onClick={close} color='primary'>Confirm</Button>
+                <Button onClick={cancel} color='secondary'>Cancel</Button>
             </ModalFooter>
         </Modal>
     </span>
@@ -66,8 +66,8 @@ export const ConfirmModal2: React.FunctionComponent<Props2> = (props) => {
         <ModalHeader>{props.header}</ModalHeader>
         <ModalBody>{props.message}</ModalBody>
         <ModalFooter>
-            <Button onClick={props.onCancel} color='secondary'>Cancel</Button>
             <Button onClick={() => props.onConfirm()} color='primary'>Confirm</Button>
+            <Button onClick={props.onCancel} color='secondary'>Cancel</Button>
         </ModalFooter>
     </Modal>
     }

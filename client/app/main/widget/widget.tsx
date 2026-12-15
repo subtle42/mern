@@ -5,7 +5,7 @@ import Button from 'reactstrap/lib/Button'
 import CardTitle from 'reactstrap/lib/CardTitle'
 import FontAwesome from 'react-fontawesome'
 
-import { ConfirmModal } from '../../_common/confirmation'
+import { ConfirmModal, ConfirmModal2 } from '../../_common/confirmation'
 import { ColumnButton } from './content/columnBtn'
 import { EditButton } from './edit'
 import { Histogram } from '../charts/histogram'
@@ -18,6 +18,7 @@ import { store } from '../../../data/store'
 import { myNotifActions } from '../../../data/notifications/actions'
 import { deleteWidget, queryWidget, setWidgetSize, updateWidget } from '../../../data/widgets/actions'
 import { IWidget } from '../../mySchemas'
+import { CardBody } from 'reactstrap'
 
 interface Props {
     _id: string
@@ -200,12 +201,12 @@ export class Widget extends React.Component<Props, State> {
                     {this.state.source ? this.state.source.title : 'Loading...'}
                 </CardTitle>
             </CardHeader>
-            <div className='card-body' ref={this.myRef} style={{ height: '100%', padding: 0 }}>
+            <CardBody innerRef={this.myRef} style={{ height: '100%', padding: 0 }}>
                 <FilterBadge widgetId={this.props._id} />
                 {this.getDropdown()}
                 {this.getChart(this.state.widgetConfig)}
                 {this.getDimDropdown()}
-            </div>
+            </CardBody>
         </Card>
     }
 }

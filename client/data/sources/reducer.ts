@@ -1,4 +1,4 @@
-import { ISource } from '@mern/server/api/source/model'
+import { ISource } from '../../app/mySchemas'
 import { factory, GenericStore } from '../baseReducer'
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
