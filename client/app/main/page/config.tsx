@@ -5,7 +5,7 @@ import ModalBody from 'reactstrap/lib/ModalBody'
 import Row from 'reactstrap/lib/Row'
 import Col from 'reactstrap/lib/Col'
 import Label from 'reactstrap/lib/Label'
-import Tooltip from 'reactstrap/lib/Tooltip'
+import Tooltip from '../../_common/tooltip'
 import Button from 'reactstrap/lib/Button'
 import ModalFooter from 'reactstrap/lib/ModalFooter'
 import FormFeedback from 'reactstrap/lib/FormFeedback'
@@ -187,7 +187,6 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
                             id='resizable-tip'
                             style={{ marginLeft: 10 }}/>
                         <Tooltip isOpen={tips.resizable}
-                            transition={{ timeout: 150 }}
                             toggle={() => toggleTooltip('resizable')}
                             target='resizable-tip'>
                             If turned off it will resizing dragging on all widgets.

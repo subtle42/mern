@@ -1,6 +1,6 @@
 import * as React from 'react'
 import FontAwesome from 'react-fontawesome'
-import Tooltip from 'reactstrap/lib/Tooltip'
+import Tooltip from '../../_common/tooltip'
 import Badge from 'reactstrap/lib/Badge'
 import { useWidget, useSource } from '../../_common/hooks'
 import { store } from '../../../data/store'
@@ -39,7 +39,6 @@ export const FilterBadge: React.FunctionComponent<Props> = (props: Props) => {
 
     return <div>
         <Tooltip isOpen={isOpen}
-            transition={{ timeout: 150 }}
             toggle={() => setOpen(!isOpen)}
             placement='right'
             style={{ textAlign: 'left', fontSize: 10, maxWidth: 500 }}
