@@ -22,7 +22,7 @@ export const PageContent: React.FunctionComponent<Props> = (props: Props) => {
         containerPadding: [10, 10]
     })
 
-    const buildGrid = (): JSX.Element => {
+    const buildGrid = (): React.JSX.Element => {
         if (!page) return <div />
 
         return <ReactGridLayout className='layout'

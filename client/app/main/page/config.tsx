@@ -18,7 +18,6 @@ import FontAwesome from 'react-fontawesome'
 import { usePages, useSelected } from '../../_common/hooks'
 import './page.css'
 import { store } from '../../../data/store'
-// import { IPage } from '@mern/server/api/page/model'
 import { myNotifActions } from '../../../data/notifications/actions'
 import { SubmitHandler, useForm } from 'react-hook-form'
 import { handleRegister, hasErorrs, MyInput } from '../utils'
@@ -29,7 +28,7 @@ interface Props {}
 
 
 export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) => {
-    const {register, handleSubmit, getValues, reset, formState: {errors, isDirty}} = useForm<IPage>({
+    const {register, handleSubmit, getErrors, reset, formState: {errors, isDirty}} = useForm<IPage>({
         mode: 'onChange',
         reValidateMode: 'onChange',
         resolver: PageResolver,
@@ -76,7 +75,7 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
 
     const getFormTemplate = (): React.JSX.Element => {
         if (!isOpen) return <div></div>
-        return <form onSubmit={handleSubmit(close)}>
+        return <div>
             <Row>
                 <Col xs={6}>
                     <FormGroup>
@@ -94,12 +93,10 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
                         <Label>Column Count</Label>
                         <MyInput
                             type='number'
-                            min={1}
-                            max={30}
                             register={() => register('gridConfig.cols', handleRegister({valueAsNumber: true}))}
-                            invalid={!!errors.gridConfig?.cols} 
+                            invalid={!!getErrors('gridConfig.cols')} 
                         />
-                        <FormFeedback>{errors.gridConfig?.cols?.message}</FormFeedback>
+                        <FormFeedback>{getErrors('gridConfig.cols')?.message}</FormFeedback>
                     </FormGroup>
                 </Col>
             </Row>
@@ -114,28 +111,19 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
                                 <Label>Sides</Label>
                                 <MyInput
                                     type='number'
-                                    min={0}
-                                    max={100}
                                     register={() => register('gridConfig.margin.0', handleRegister({valueAsNumber: true}))}
-                                    invalid={errors.gridConfig?.margin ? !!errors.gridConfig?.margin[0]?.message : false}
+                                    invalid={!!getErrors('gridConfig.margin.0')}
                                 />
-                                <FormFeedback>{errors.gridConfig?.margin && errors.gridConfig?.margin[0]?.message}</FormFeedback>
+                                <FormFeedback>{getErrors('gridConfig.margin.0')?.message}</FormFeedback>
                             </Col>
                             <Col xs={6}>
                                 <Label>Vertical</Label>
                                 <MyInput
                                     type='number'
-                                    min={0}
-                                    max={100}
-                                    register={() => register('gridConfig.margin.1', handleRegister({
-                                        required: true,
-                                        min: 0,
-                                        valueAsNumber: true,
-                                        max: 100
-                                    }))}
-                                    invalid={errors.gridConfig?.margin ? !!errors.gridConfig?.margin[1]?.message : false}
+                                    register={() => register('gridConfig.margin.1', handleRegister({valueAsNumber: true}))}
+                                    invalid={!!getErrors('gridConfig.margin.1')}
                                 />
-                                <FormFeedback>{errors.gridConfig?.margin && errors.gridConfig?.margin[0]?.message}</FormFeedback>
+                                <FormFeedback>{getErrors('gridConfig.margin.1')?.message}</FormFeedback>
                             </Col>
                         </Row>
                     </Card>
@@ -150,33 +138,19 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
                                 <Label>Sides</Label>
                                 <MyInput
                                     type='number'
-                                    min={0}
-                                    max={100}
-                                    register={() => register('gridConfig.containerPadding.0', handleRegister({
-                                        required: true,
-                                        min: 0,
-                                        valueAsNumber: true,
-                                        max: 100
-                                    }))}
-                                    invalid={errors.gridConfig?.containerPadding ? !!errors.gridConfig?.containerPadding[0]?.message : false} 
+                                    register={() => register('gridConfig.containerPadding.0', handleRegister({valueAsNumber: true}))}
+                                    invalid={!!getErrors('gridConfig.containerPadding.0')?.message} 
                                 />
-                                <FormFeedback>{errors.gridConfig?.containerPadding && errors.gridConfig?.containerPadding[0]?.message}</FormFeedback>
+                                <FormFeedback>{getErrors('gridConfig.containerPadding.0')?.message}</FormFeedback>
                             </Col>
                             <Col xs={6}>
                                 <Label>Vertical</Label>
                                 <MyInput
                                     type='number'
-                                    min={0}
-                                    max={100}
-                                    register={() => register('gridConfig.containerPadding.1', handleRegister({
-                                        required: true,
-                                        min: 0,
-                                        valueAsNumber: true,
-                                        max: 100
-                                    }))}
-                                    invalid={errors.gridConfig?.containerPadding ? !!errors.gridConfig?.containerPadding[1]?.message : false} 
+                                    register={() => register('gridConfig.containerPadding.1', handleRegister({valueAsNumber: true}))}
+                                    invalid={!!getErrors('gridConfig.containerPadding.1')?.message} 
                                 />
-                                <FormFeedback>{errors.gridConfig?.containerPadding && errors.gridConfig?.containerPadding[1]?.message}</FormFeedback>
+                                <FormFeedback>{getErrors('gridConfig.containerPadding.1')?.message}</FormFeedback>
                             </Col>
                         </Row>
                     </Card>
@@ -222,7 +196,7 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
                 <Col xs={4} style={{ paddingLeft: 0 }}>
                 </Col>
             </Row>
-        </form>
+        </div>
     }
 
     const getModal = (): React.JSX.Element => {
@@ -230,20 +204,22 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
             isOpen={isOpen}
             onClosed={() => setOpen(false)}>
             <ModalHeader>Page Config</ModalHeader>
-            <ModalBody>
-                {getFormTemplate()}
-            </ModalBody>
-            <ModalFooter>
-                <Button type='submit'
-                    color='primary'
-                    disabled={hasErorrs(errors)}>
-                    Save
-                </Button>
-                <Button color='secondary'
-                    onClick={() => setOpen(false)}>
-                    Cancel
-                </Button>
-            </ModalFooter>
+            <form onSubmit={handleSubmit(close)}>
+                <ModalBody>
+                    {getFormTemplate()}
+                </ModalBody>
+                <ModalFooter>
+                    <Button type='submit'
+                        color='primary'
+                        disabled={hasErorrs(errors)}>
+                        Save
+                    </Button>
+                    <Button color='secondary'
+                        onClick={() => setOpen(false)}>
+                        Cancel
+                    </Button>
+                </ModalFooter>
+            </form>
         </Modal>
     }
 
