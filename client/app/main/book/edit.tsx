@@ -4,7 +4,7 @@ import Modal from 'reactstrap/lib/Modal'
 import SwipeableViews from 'react-swipeable-views'
 import { BookList } from './edit/list'
 import { BookEditForm } from './edit/form'
-import { IBook } from '@mern/server/api/book/model'
+import { IBook } from '../../mySchemas'
 
 interface Props {}
 
@@ -22,7 +22,7 @@ export const EditBookButton: React.FunctionComponent<Props> = (props: Props) => 
     const getBookEditForm = (): React.JSX.Element => {
         if (!toEdit) return <div />
         return <BookEditForm
-            _id={toEdit._id}
+            _id={toEdit._id as string}
             onDone={() => setEdit(undefined)} />
     }
 

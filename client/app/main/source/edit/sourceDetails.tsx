@@ -18,10 +18,10 @@ import * as utils from '../../../_common/utils'
 
 import { ColumnNameField } from './columnName'
 import { ColumnTypeDropdown } from './columnType'
-import { ISource } from '@mern/server/api/source/model'
 import { FormControl, FormCtrlArray, FormCtrlGroup } from '../../../_common/validation'
 import { myNotifActions } from '../../../../data/notifications/actions'
 import { updateSource } from '../../../../data/sources/actions'
+import { ISource } from '../../../mySchemas'
 
 interface Props {
     source: ISource

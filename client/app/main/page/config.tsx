@@ -20,7 +20,7 @@ import './page.css'
 import { store } from '../../../data/store'
 import { myNotifActions } from '../../../data/notifications/actions'
 import { SubmitHandler, useForm } from 'react-hook-form'
-import { handleRegister, hasErorrs, MyInput } from '../utils'
+import { hasErorrs, MyInput } from '../utils'
 import { updatePage } from '../../../data/pages/actions'
 import { IPage, PageResolver} from '../../mySchemas'
 
@@ -93,7 +93,7 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
                         <Label>Column Count</Label>
                         <MyInput
                             type='number'
-                            register={() => register('gridConfig.cols', handleRegister({valueAsNumber: true}))}
+                            register={() => register('gridConfig.cols', {valueAsNumber: true})}
                             invalid={!!getErrors('gridConfig.cols')} 
                         />
                         <FormFeedback>{getErrors('gridConfig.cols')?.message}</FormFeedback>
@@ -111,7 +111,7 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
                                 <Label>Sides</Label>
                                 <MyInput
                                     type='number'
-                                    register={() => register('gridConfig.margin.0', handleRegister({valueAsNumber: true}))}
+                                    register={() => register('gridConfig.margin.0', {valueAsNumber: true})}
                                     invalid={!!getErrors('gridConfig.margin.0')}
                                 />
                                 <FormFeedback>{getErrors('gridConfig.margin.0')?.message}</FormFeedback>
@@ -120,7 +120,7 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
                                 <Label>Vertical</Label>
                                 <MyInput
                                     type='number'
-                                    register={() => register('gridConfig.margin.1', handleRegister({valueAsNumber: true}))}
+                                    register={() => register('gridConfig.margin.1', {valueAsNumber: true})}
                                     invalid={!!getErrors('gridConfig.margin.1')}
                                 />
                                 <FormFeedback>{getErrors('gridConfig.margin.1')?.message}</FormFeedback>
@@ -138,7 +138,7 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
                                 <Label>Sides</Label>
                                 <MyInput
                                     type='number'
-                                    register={() => register('gridConfig.containerPadding.0', handleRegister({valueAsNumber: true}))}
+                                    register={() => register('gridConfig.containerPadding.0', {valueAsNumber: true})}
                                     invalid={!!getErrors('gridConfig.containerPadding.0')?.message} 
                                 />
                                 <FormFeedback>{getErrors('gridConfig.containerPadding.0')?.message}</FormFeedback>
@@ -147,7 +147,7 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
                                 <Label>Vertical</Label>
                                 <MyInput
                                     type='number'
-                                    register={() => register('gridConfig.containerPadding.1', handleRegister({valueAsNumber: true}))}
+                                    register={() => register('gridConfig.containerPadding.1', {valueAsNumber: true})}
                                     invalid={!!getErrors('gridConfig.containerPadding.1')?.message} 
                                 />
                                 <FormFeedback>{getErrors('gridConfig.containerPadding.1')?.message}</FormFeedback>
@@ -187,6 +187,7 @@ export const PageConfigButton: React.FunctionComponent<Props> = (props: Props) =
                             id='resizable-tip'
                             style={{ marginLeft: 10 }}/>
                         <Tooltip isOpen={tips.resizable}
+                            transition={{ timeout: 150 }}
                             toggle={() => toggleTooltip('resizable')}
                             target='resizable-tip'>
                             If turned off it will resizing dragging on all widgets.

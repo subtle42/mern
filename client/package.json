@@ -10,7 +10,7 @@
     "build:types": "openapi-typescript ../server/swagger.json -o ./baseTypes.ts",
     "start": "vite",
     "build": "vite build",
-    "test": "vitest run app/main/page/*.test.tsx",
+    "test": "vitest run app/main/",
     "test:pipeline": "vitest run app/main/page/*.test.* --reporter=junit --outputFile=./junit.xml"
   },
   "dependencies": {

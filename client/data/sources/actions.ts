@@ -1,9 +1,9 @@
 import axios from 'axios'
 
 import { store } from '../store'
-import { ISource } from '@mern/server/api/source/model'
 import { runWidgetQueries } from '../widgets/actions'
 import { SourceSlice } from './reducer'
+import { ISource } from '../../app/mySchemas'
 
 
 export const selectSource = (id: string) => {

@@ -39,6 +39,7 @@ export const FilterBadge: React.FunctionComponent<Props> = (props: Props) => {
 
     return <div>
         <Tooltip isOpen={isOpen}
+            transition={{ timeout: 150 }}
             toggle={() => setOpen(!isOpen)}
             placement='right'
             style={{ textAlign: 'left', fontSize: 10, maxWidth: 500 }}

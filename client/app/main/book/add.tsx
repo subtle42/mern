@@ -5,13 +5,12 @@ import ModalHeader from 'reactstrap/lib/ModalHeader'
 import ModalBody from 'reactstrap/lib/ModalBody'
 import FormGroup from 'reactstrap/lib/FormGroup'
 import Label from 'reactstrap/lib/Label'
-import Input from 'reactstrap/lib/Input'
 import FormFeedback from 'reactstrap/lib/FormFeedback'
 import ModalFooter from 'reactstrap/lib/ModalFooter'
 import Button from 'reactstrap/lib/Button'
 
 import { SubmitHandler, useForm } from 'react-hook-form'
-import { handleRegister, hasErorrs } from '../utils'
+import { hasErorrs, MyInput } from '../utils'
 import { createBook, selectBook } from '../../../data/books/actions'
 import { myNotifActions } from '../../../data/notifications/actions'
 import { BookInputResolver, IBookInput } from '../../mySchemas'
@@ -27,15 +26,9 @@ export const CreateBookButton: React.FunctionComponent<Props> = (prop: Props) =>
         reValidateMode: 'onChange',
         defaultValues: {name: ''}
     })
-    const {ref, ...titleRegister} = register('name', handleRegister({
-        required: true,
-        minLength: 3,
-        maxLength: 15
-    }))
 
 
     const save:SubmitHandler<IBookInput> = async(data) => {
-        console.log('data', data)
         const bookId = await createBook(data.name)
         selectBook(bookId)
         myNotifActions.notify('success', `Created Book`)
@@ -56,9 +49,8 @@ export const CreateBookButton: React.FunctionComponent<Props> = (prop: Props) =>
                     <FormGroup>
                         <Label>Name:</Label>
                         {/* <OnEnter callback={save}> */}
-                        <Input
-                            innerRef={ref}
-                            {...titleRegister}
+                        <MyInput
+                            register={() => register('name')}
                             placeholder='Enter Name'
                             invalid={!!errors.name} />
                         {/* </OnEnter> */}

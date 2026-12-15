@@ -37,12 +37,14 @@ export const PageContent: React.FunctionComponent<Props> = (props: Props) => {
             dragConfig={{handle: '.card-title'}}
             onDragStop={(layout) => updatePage(Object.assign({}, page, { layout }))}
             onResizeStop={(layout, oldItem, newItem, placeholder, ev, element) => {
+                if (!newItem) throw Error('no newItem')
                 if (!oldItem) throw Error('no old item')
                 if (!element) throw Error('no element')
                 setWidgetSize(oldItem.i, (cellWidth*newItem.w)-10, cellHeight*newItem.h-71)
                 updatePage(Object.assign({}, page, { layout }))
             }}
             onResize={(layout, oldItem, newItem, placeholder, ev, element) => {
+                if (!element || !element.parentElement) throw Error('no element')
                 if (!oldItem) throw Error('no old item')
                 if (!element) throw Error('no element')
                 setWidgetSize(oldItem.i, element.parentElement.offsetWidth-10, element.parentElement.offsetHeight - 91)
