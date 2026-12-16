@@ -61,7 +61,7 @@ export const remove = async(
     myBook.hasOwnerAccess(req.user._id)
     // Delete all pages
     const pages = await Page.find({ bookId: myId }).exec()
-    await Promise.all(pages.map(p => Widget.deleteMany({ pageId: p._id }).exec()))
+    await Promise.all(pages.map(p => Widget.deleteMany({ pageId: p._id.toString() }).exec()))
     await Page.deleteMany({ bookId: myId }).exec()
     // Delete book
     await myBook.deleteOne()

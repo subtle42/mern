@@ -27,7 +27,7 @@ export const create = async(
     const myBook = await Book.findById(myPage.bookId).exec()
     myBook.hasEditAccess(req.user._id)
     const mySource = await Source.findById(sourceId).exec()
-    addDefaultsToWidget(myWidget, mySource)
+    addDefaultsToWidget(myWidget, mySource as SourceDoc)
 
     await myWidget.validate()
     const newWidget = await Widget.create(myWidget)
@@ -61,7 +61,7 @@ export const createMultiple = async(
 
     await canUserEdit(pageId, req.user._id)
     const mySource = await Source.findById(sourceId).exec()
-    myWidgets.forEach(myWidget => addDefaultsToWidget(myWidget, mySource))
+    myWidgets.forEach(myWidget => addDefaultsToWidget(myWidget, mySource as SourceDoc))
 
     await Promise.all(myWidgets.map(w => w.validate()))
     const createdList = await Promise.all(myWidgets.map(w => Widget.create(w)))

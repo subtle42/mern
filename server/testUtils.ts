@@ -46,15 +46,25 @@ export const createAllUsers = (app: FastifyInstance) => {
 }
 
 export const testSetup = async() => {
-    // const db = await buildMongoDb()
-    const {server, db} = await buildServer({
-        serveSwagger: false
-    })
-    const tokens = await createAllUsers(server)
-    const userIds = getUserIdFromToken(server, tokens)
-    await server.listen()
-    await server.ready()
-    return {server, tokens, userIds, utils: new TestEnv(server, db)}
+    let built: Awaited<ReturnType<typeof buildServer>> | undefined
+    try {
+        built = await buildServer({
+            serveSwagger: false,
+            buildTypes: false
+        })
+        const {server, db} = built
+        const tokens = await createAllUsers(server)
+        const userIds = getUserIdFromToken(server, tokens)
+        await server.listen()
+        return {server, tokens, userIds, utils: new TestEnv(server, db)}
+    } catch (err) {
+        // A failed setup must not leave mongo/server handles open,
+        // otherwise the test process never exits.
+        await mongoose.disconnect().catch(() => undefined)
+        await built?.db?.stop({doCleanup: true}).catch(() => undefined)
+        await built?.server.close().catch(() => undefined)
+        throw err
+    }
 }
 
 export class TestEnv {

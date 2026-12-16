@@ -29,6 +29,7 @@ export const buildServer = async(opts: Partial<{
     noDb: boolean,
     debug: boolean,
     serveSwagger: boolean
+    buildTypes: boolean
 }> = {}) => {
     const myFastServer = fastify(!opts.debug ? undefined : {
         logger: {
@@ -117,10 +118,14 @@ export const buildServer = async(opts: Partial<{
     await myFastServer.register((await import ('./sockets/websocket')).buildSocketServer)
 
     await myFastServer.ready()
-    
-    const swaggerData = await myFastServer.swagger()
-    await writeFile('swagger.json', JSON.stringify(swaggerData))
-    await runBuildTypes()
+
+    // Writes shared files (swagger.json, client types); skip it in tests,
+    // where parallel test processes would race on those files.
+    if (opts.buildTypes !== false) {
+        const swaggerData = await myFastServer.swagger()
+        await writeFile('swagger.json', JSON.stringify(swaggerData))
+        await runBuildTypes()
+    }
 
     return {server: myFastServer, db: opts.noDb ? undefined : mongo}
 }
