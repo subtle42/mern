@@ -37,7 +37,7 @@ export const ContentComponent: React.FunctionComponent<void> = () => {
 
     const getRemoveButton = (page: IPage): React.JSX.Element|undefined => {
         if (pages.length === 1) return
-        return <DeletePageButton pageName={page.name} _id={page._id} />
+        return <DeletePageButton pageName={page.name} _id={page._id as string} />
     }
 
     const buildTabs = (): React.JSX.Element[] => {
@@ -46,7 +46,7 @@ export const ContentComponent: React.FunctionComponent<void> = () => {
         return pages.map((page, index) => {
             return <NavItem key={index}
                 style={{ cursor: 'pointer' }}
-                onClick={() => selectPage(page._id) }>
+                onClick={() => selectPage(page._id as string) }>
                 <NavLink active={isSelected(page)}
                     style={{ padding: 8 }}>
                     {page.name}
@@ -68,11 +68,3 @@ export const ContentComponent: React.FunctionComponent<void> = () => {
         <PageContent />
     </div>
 }
-
-// export default connect((store: StoreModel): Props => {
-//     return {
-//         user: store.auth.me,
-//         pages: store.pages.list,
-//         selected: store.pages.selected
-//     }
-// })(Content)

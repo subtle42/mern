@@ -13,11 +13,11 @@ import { BarGrouped } from '../charts/barGrouped'
 import { Scatter } from '../charts/scatter'
 import { Line } from '../charts/line'
 import { FilterBadge } from './filterBadge'
-import { ISource, ISourceColumn } from '@mern/server/api/source/model'
+import { ISourceColumn } from '@mern/server/api/source/model'
 import { store } from '../../../data/store'
 import { myNotifActions } from '../../../data/notifications/actions'
 import { deleteWidget, queryWidget, setWidgetSize, updateWidget } from '../../../data/widgets/actions'
-import { IWidget } from '../../mySchemas'
+import { ISource, IWidget } from '../../mySchemas'
 import { CardBody } from 'reactstrap'
 
 interface Props {
@@ -73,6 +73,7 @@ export class Widget extends React.Component<Props, State> {
 
         this.unsubList.push(store.subscribe(() => {
             const newValue = store.getState().widgets.list.filter(w => w._id === this.props._id)[0]
+            if (!newValue) return
             if (this.state.widgetConfig === newValue) return
             queryWidget(newValue).catch(err => console.warn(err))
             this.setState({ widgetConfig: newValue })
