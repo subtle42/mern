@@ -4,13 +4,20 @@ import {InferSchemaType, model, Schema } from 'mongoose'
 const authTypes = ['github', 'twitter', 'facebook', 'google']
 
 
-export const LocalAuthSchema = new Schema({
+const baseConfig = {
     email: {format: 'email', type: String, required: true},
     password: {type: String, required: true, minLength: 3, maxLength: 100}
+}
+
+export const LocalAuthSchema = new Schema({...baseConfig})
+
+export const RegisterUserSchema = new Schema({
+    ...baseConfig,
+    name: { required: true, type: String, minLength: 3, maxLength: 100 },
 })
 
 export const UserSchema = new Schema({
-    name: { required: true, type: String },
+    name: { required: true, type: String, minLength: 3, maxLength: 100 },
     email: {
         lowercase: true,
         format: 'email',

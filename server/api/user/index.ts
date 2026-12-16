@@ -1,13 +1,14 @@
 import * as ctrl from './controller'
 import { FastifyInstance } from 'fastify'
 import { isAdmin, isAuthenticated } from '../../auth/auth.service'
-import { UserSchema } from './model'
+import { RegisterUserSchema, UserSchema } from './model'
 import { myJsonTransform } from '../utils'
 
 
 export const buildUserApis = (app: FastifyInstance) => {
     app.log.info('building user apis...')
     app.addSchema({...myJsonTransform(UserSchema), '$id': 'User'})
+    app.addSchema({...myJsonTransform(RegisterUserSchema), '$id': 'RegisterUserInput'})
     
 
 
@@ -57,14 +58,7 @@ export const buildUserApis = (app: FastifyInstance) => {
         schema: {
             tags: ['Users'],
             security: [],
-            body: {
-                type: 'object',
-                properties: {
-                    name: {type: 'string'},
-                    email: {type: 'string'},
-                    password: {type: 'string'},
-                }
-            },
+            body: {'$ref': 'RegisterUserInput'},
             response: {
                 200: {
                     type: 'object',
