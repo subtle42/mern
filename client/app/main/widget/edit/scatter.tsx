@@ -1,26 +1,25 @@
 import * as React from 'react'
-import Form from 'reactstrap/lib/Form'
 import Row from 'reactstrap/lib/Row'
 import Col from 'reactstrap/lib/Col'
 import FormGroup from 'reactstrap/lib/FormGroup'
 
-import { buildAxisTemplate } from './_common'
+import { buildAxisTemplate, WidgetForm } from './_common'
 
-export const scatterForm = (rules, setRules): React.JSX.Element => {
-    return <Form>
+export const scatterForm = (form: WidgetForm): React.JSX.Element => {
+    return <>
         <Row>
             <Col>
                 <FormGroup>
-                    {buildAxisTemplate('xAxis', rules, setRules)}
+                    {buildAxisTemplate('xAxis', form)}
                 </FormGroup>
             </Col>
         </Row>
         <Row>
             <Col>
                 <FormGroup>
-                    {buildAxisTemplate('yAxis', rules, setRules)}
+                    {buildAxisTemplate('yAxis', form)}
                 </FormGroup>
             </Col>
         </Row>
-    </Form>
+    </>
 }

@@ -1,10 +1,10 @@
-import { FormCtrlGroup } from '../../../_common/validation'
+import * as React from 'react'
 import { histogramForm } from './histogram'
 import { barGroupForm } from './barGrouped'
 import { scatterForm } from './scatter'
-import * as React from 'react'
+import { WidgetForm } from './_common'
 
-export const chartFormStrategy: {[key: string]: (rules: FormCtrlGroup, setRules: React.Dispatch<React.SetStateAction<FormCtrlGroup>>) => React.JSX.Element} = {
+export const chartFormStrategy: { [key: string]: (form: WidgetForm) => React.JSX.Element } = {
     histogram: histogramForm,
     barGroup: barGroupForm,
     scatter: scatterForm,

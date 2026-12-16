@@ -69,5 +69,14 @@ test.describe('Edit page', () => {
         await mainPage.book.dropdown.selectBook(testBook).click()
     })
 
-    test('')
+    test('clicking button should open the modal', async({page}) => {
+        await mainPage.page.getEditBtn().click()
+        await expect(page.locator('.modal-title')).toHaveText('Page Config')
+    })
+
+    test.describe('modal', () => {
+        test.beforeEach(async() => {
+            await mainPage.page.getEditBtn().click()
+        })
+    })
 })

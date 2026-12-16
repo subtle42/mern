@@ -37,6 +37,7 @@ export const buildMainPo = (page: Page) => {
         },
         page: {
             getAddBtn: () => page.locator('.nav-link').locator('.fa-plus'),
+            getEditBtn: () => page.locator('.fixed-plugin').locator('.fa-cog'),
             addModal: {
                 getCreateBtn: () => page.getByRole('button', {name: 'Create'}),
                 getCancelBtn: () => page.getByRole('button', {name: 'Cancel'}),

@@ -1,85 +1,81 @@
 import * as React from 'react'
 import Button from 'reactstrap/lib/Button'
-import Input from 'reactstrap/lib/Input'
 import ListGroup from 'reactstrap/lib/ListGroup'
 import ListGroupItem from 'reactstrap/lib/ListGroupItem'
 import Row from 'reactstrap/lib/Row'
 import Col from 'reactstrap/lib/Col'
 import ModalHeader from 'reactstrap/lib/ModalHeader'
 import ModalBody from 'reactstrap/lib/ModalBody'
-import Form from 'reactstrap/lib/Form'
 import FormGroup from 'reactstrap/lib/FormGroup'
 import Label from 'reactstrap/lib/Label'
 import ModalFooter from 'reactstrap/lib/ModalFooter'
 import FormFeedback from 'reactstrap/lib/FormFeedback'
-
-import * as Validators from '../../../_common/validators'
-import * as utils from '../../../_common/utils'
+import { SubmitHandler, useForm } from 'react-hook-form'
 
 import { ColumnNameField } from './columnName'
 import { ColumnTypeDropdown } from './columnType'
-import { FormControl, FormCtrlArray, FormCtrlGroup } from '../../../_common/validation'
 import { myNotifActions } from '../../../../data/notifications/actions'
 import { updateSource } from '../../../../data/sources/actions'
-import { ISource } from '../../../mySchemas'
+import { ISource, SourceResolver } from '../../../mySchemas'
+import { hasErorrs, MyInput } from '../../utils'
 
 interface Props {
     source: ISource
     onDone: () => void
 }
 
+type ColumnField = 'name' | 'type'
+
+const getColumnColor = (type: string): string => {
+    if (type === 'number') {
+        return 'info'
+    } else if (type === 'group') {
+        return 'success'
+    } else if (type === 'datetime') {
+        return 'warning'
+    }
+    return ''
+}
+
 export const SourceDetails: React.FunctionComponent<Props> = (props: Props) => {
-    const [rules, setRules] = React.useState(new FormCtrlGroup({
-        title: new FormControl(props.source.title, [
-            Validators.isRequired,
-            Validators.max(30)
-        ]),
-        isPublic: new FormControl(props.source.isPublic),
-        columns: new FormCtrlArray(
-            props.source.columns.map(col => new FormCtrlGroup({
-                name: new FormControl(col.name),
-                ref: new FormControl(col.ref),
-                type: new FormControl(col.type)
-            }))
-        )
-    }))
+    const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<ISource>({
+        mode: 'onChange',
+        reValidateMode: 'onChange',
+        resolver: SourceResolver,
+        defaultValues: props.source,
+    })
+    const columns = watch('columns') || []
 
-    const save = (): void => {
-        const tmp = Object.assign({}, props.source, rules.value)
-        updateSource(tmp)
-        .then(() => myNotifActions.success(`Updated source: ${tmp.title}`))
-        .then(() => props.onDone())
-        .catch(err => myNotifActions.error(err.message))
-    }
-
-    const getColumnColor = (type: string): string => {
-        if (type === 'number') {
-            return 'info'
-        } else if (type === 'group') {
-            return 'success'
-        } else if (type === 'datetime') {
-            return 'warning'
+    const save: SubmitHandler<ISource> = async (data) => {
+        const tmp = { ...props.source, ...data }
+        try {
+            await updateSource(tmp)
+            myNotifActions.success(`Updated source: ${tmp.title}`)
+            props.onDone()
+        } catch (err: any) {
+            myNotifActions.error(err.message)
         }
-        return ''
     }
 
-    const updateColumn = (index: number, field: string, value: string) => {
-        rules.get('columns').get(index).get(field).value = value
-        setRules(Object.create(rules))
+    const updateColumn = (index: number, field: ColumnField, value: string) => {
+        setValue(`columns.${index}.${field}` as any, value, {
+            shouldDirty: true,
+            shouldValidate: true,
+        })
     }
 
-    const renderColumns = (columns: FormCtrlGroup[]): React.JSX.Element => {
+    const renderColumns = (): React.JSX.Element => {
         return <ListGroup style={{ height: 300, overflowY: 'auto' }}>
-            {columns.map((sourceCol, index) => {
+            {columns.map((col, index) => {
                 return <ListGroupItem
-                    color={getColumnColor(sourceCol.get('type').value)}
-                    key={index}>
+                    color={getColumnColor(col.type)}
+                    key={col.ref ?? index}>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <ColumnNameField name={sourceCol.get('name').value}
+                        <ColumnNameField name={col.name}
                             update={newName => updateColumn(index, 'name', newName)} />
                         <ColumnTypeDropdown
                             selectType={type => updateColumn(index, 'type', type)}
-                            type={sourceCol.get('type').value} />
+                            type={col.type} />
                     </div>
                 </ListGroupItem>
             })}
@@ -88,44 +84,44 @@ export const SourceDetails: React.FunctionComponent<Props> = (props: Props) => {
 
     const getBody = (): React.JSX.Element => {
         return <ModalBody>
-            <Form>
-                <FormGroup row>
-                    <Label xs={3}>Title:</Label>
-                    <Col xs={9}>
-                        <Input name='title'
-                        onChange={utils.handleChange(rules, setRules)}
-                        value={rules.get('title').value}
-                        invalid={rules.get('title').invalid}/>
-                        <FormFeedback>{utils.getError(rules.get('title'))}</FormFeedback>
-                    </Col>
-                </FormGroup>
-                <FormGroup row>
-                    <Label for='isPublicInput' xs={3}>
-                        Is Public:
-                    </Label>
-                    <Col xs={9}>
-                        {/* <CustomInput id='isPublic'
+            <FormGroup row>
+                <Label xs={3}>Title:</Label>
+                <Col xs={9}>
+                    <MyInput
+                        register={() => register('title')}
+                        invalid={!!errors.title} />
+                    <FormFeedback>{errors.title?.message}</FormFeedback>
+                </Col>
+            </FormGroup>
+            <FormGroup row>
+                <Label for='isPublic' xs={3}>
+                    Is Public:
+                </Label>
+                <Col xs={9}>
+                    <FormGroup switch>
+                        <MyInput id='isPublic'
                             type='switch'
-                            name='isPublic'
-                            onChange={utils.handleToggle(rules, setRules)}
-                            checked={rules.get('isPublic').value}>
-                        </CustomInput> */}
-                    </Col>
-                </FormGroup>
-                <Row>
-                    <Col xs={12}>
-                        {renderColumns(rules.get('columns').controls as FormCtrlGroup[])}
-                    </Col>
-                </Row>
-            </Form>
+                            register={() => register('isPublic')} />
+                    </FormGroup>
+                </Col>
+            </FormGroup>
+            <Row>
+                <Col xs={12}>
+                    {renderColumns()}
+                </Col>
+            </Row>
         </ModalBody>
     }
 
     const getFooter = (): React.JSX.Element => {
         return <ModalFooter>
-            <Button color='primary' onClick={e => save()}>Save</Button>
+            <Button type='submit'
+                color='primary'
+                disabled={hasErorrs(errors)}>
+                Save
+            </Button>
             <Button color='secondary'
-                onClick={e => props.onDone()}>
+                onClick={() => props.onDone()}>
                 Cancel
             </Button>
         </ModalFooter>
@@ -133,7 +129,9 @@ export const SourceDetails: React.FunctionComponent<Props> = (props: Props) => {
 
     return <div>
         <ModalHeader>Edit Source</ModalHeader>
-        {getBody()}
-        {getFooter()}
+        <form onSubmit={handleSubmit(save)}>
+            {getBody()}
+            {getFooter()}
+        </form>
     </div>
 }
