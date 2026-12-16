@@ -15,7 +15,8 @@ interface SourcePayload {
 
 export const SourceSlice = createSlice({
     name: 'sources',
-    initialState: new SourceStore(),
+    // This fixes a bug with filter badges
+    initialState: {...new SourceStore()},
     reducers: {
         ...factory,
         addFilter: (state, {payload}: PayloadAction<SourcePayload>) => {
@@ -32,7 +33,8 @@ export const SourceSlice = createSlice({
             return state
         },
         disconnect: (state) => {
-            return new SourceStore()
+            // This fixes a bug with filter badges
+            return {...new SourceStore()}
         }
     }
 })
