@@ -2,7 +2,6 @@ import * as React from 'react'
 import FormGroup from 'reactstrap/lib/FormGroup'
 import Label from 'reactstrap/lib/Label'
 import Input, { InputType } from 'reactstrap/lib/Input'
-import { FormCtrlArray, FormCtrlGroup } from './validation'
 import * as utils from './utils'
 import FormFeedback from 'reactstrap/lib/FormFeedback'
 
@@ -12,11 +11,11 @@ const capitalize = (input: string): string => {
 
 export const buildInput = (path: string,
         type: InputType,
-        rules: FormCtrlArray | FormCtrlGroup,
+        rules: any,
         setRules: React.Dispatch<React.SetStateAction<any>>,
         label?: string,
         config: object = {}
-    ): JSX.Element => {
+    ): React.JSX.Element => {
 
     const schema = utils.getSchema(path, rules)
     return <div>
