@@ -34,12 +34,6 @@ class DataActions {
             dimensions: widget.dimensions,
             filters: filter
         }
-        const test = JSON.stringify(query)
-
-        if (this.lastQuery[widget._id] === test) {
-            return Promise.resolve()
-        }
-        this.lastQuery[widget._id] = test
 
         return axios.post(`/api/sources/query`, query)
         .then(res => this.sendDispatch('setData', {

@@ -18,11 +18,12 @@ export class Scatter extends BaseChart {
     radius!: number
     x = scaleLinear()
     y = scaleLinear()
-    myBounds!: BrushBounds
+    myBounds?: BrushBounds
 
     brush = brush()
         .on('brush', (event) => {
-            if (!event.selection) return
+            // ignore programmatic brush moves (e.g. brush.move in updateChart)
+            if (!event.sourceEvent || !event.selection) return
             const { x,y,x1,y1 } = this.getBrushBounds(event)
             this.myBounds = this.getBrushBounds(event)
             select(this.myRef.current as any)
@@ -36,8 +37,11 @@ export class Scatter extends BaseChart {
                 })
         })
         .on('end', (event) => {
+            // programmatic brush.move also fires 'end'; only react to user gestures,
+            // otherwise updateChart -> brush.move(null) -> end -> query -> updateChart loops
+            if (!event.sourceEvent) return
             if (!event.selection) {
-                // this.myBounds = undefined
+                this.myBounds = undefined
                 select(this.myRef.current as any)
                 .selectAll('circle')
                 .classed('notSelected', () => false)
@@ -81,11 +85,6 @@ export class Scatter extends BaseChart {
         select(this.myRef.current as any)
         .selectAll('circle')
         .classed('notSelected', () => false)
-        if (this.myBounds) {
-            select(this.myRef.current as any)
-                .selectAll('.brushArea')
-                .call(this.brush.move as any, null)
-        }
 
         const myData = data.slice(0, 1000)
         this.radius = 3.5
@@ -95,6 +94,18 @@ export class Scatter extends BaseChart {
         this.y.domain(this.adjustDomain(
             extent(myData, d => d[this.config.dimensions[1]]) as any, this.config.yAxis)
         )
+
+        // keep the brush visible, re-positioned for the (possibly) new domains.
+        // programmatic moves are ignored by the brush handlers (no sourceEvent).
+        if (this.myBounds) {
+            const { x, x1, y, y1 } = this.myBounds
+            select(this.myRef.current as any)
+                .selectAll('.brushArea')
+                .call(this.brush.move as any, [
+                    [this.x(x), this.y(y1)],
+                    [this.x(x1), this.y(y)]
+                ])
+        }
 
         return myData
     }
