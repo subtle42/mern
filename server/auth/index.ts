@@ -3,7 +3,8 @@ import { isAuthenticated } from './auth.service'
 import { FastifyInstance } from 'fastify'
 import jwt from '@fastify/jwt'
 import config from '../config/environment'
-import { User } from '../api/user/model'
+import { LocalAuthSchema, User } from '../api/user/model'
+import { myJsonTransform } from '../api/utils'
 
 declare module '@fastify/jwt' {
     interface FastifyJWT {
@@ -20,14 +21,19 @@ export const buildJwt = (app: FastifyInstance) => {
     })
 }
 
+
 export const buildAuthApis = (app: FastifyInstance) => {
     app.log.info('building auth apis...')
+
+    app.addSchema({...myJsonTransform(LocalAuthSchema), '$id': 'LocalAuthInput'})
+
 
     app.post<{
         Body: {email:string, password:string},
     }>('/local', {
         schema: {
             tags: ['Auth'],
+            body: {'$ref': 'LocalAuthInput'},
             security: []
         },
         onError: (req, res, err) => {

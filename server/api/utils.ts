@@ -76,12 +76,13 @@ export const myJsonTransform = (tmp: Schema) => {
 
 const singleValidator = (type: SchemaType, res: any) => {
     Object.entries(type.options).forEach(([key, val]) => {
-        if (key === 'max') res = {...res, maximum: val}
-        if (key === 'min') res = {...res, minimum: val}
-        if (key === 'maxLength') res = {...res, maxLength: val}
-        if (key === 'minLength') res = {...res, minLength: val}
-        if (key === 'minItems') res = {...res, minItems: val}
-        if (key === 'maxItems') res = {...res, maxItems: val}
+        if (key === 'max') res.maximum = val
+        if (key === 'min') res.minimum = val
+        if (key === 'maxLength') res.maxLength = val
+        if (key === 'minLength') res.minLength = val
+        if (key === 'minItems') res.minItems = val
+        if (key === 'maxItems') res.maxItems = val
+        if (key === 'format') res.format = val
     })
     return res
 }

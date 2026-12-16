@@ -4,7 +4,7 @@ import { createSlice } from '@reduxjs/toolkit'
 
 class PageStore extends GenericStore {
     list: IPage[] = []
-    selected?: string
+    declare selected?: string
 }
 
 export const PageSlice = createSlice({

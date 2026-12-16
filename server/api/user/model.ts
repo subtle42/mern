@@ -3,10 +3,17 @@ import {InferSchemaType, model, Schema } from 'mongoose'
 
 const authTypes = ['github', 'twitter', 'facebook', 'google']
 
+
+export const LocalAuthSchema = new Schema({
+    email: {format: 'email', type: String, required: true},
+    password: {type: String, required: true, minLength: 3, maxLength: 100}
+})
+
 export const UserSchema = new Schema({
     name: { required: true, type: String },
     email: {
         lowercase: true,
+        format: 'email',
         type: String,
         required () {
             return authTypes.indexOf(this.provider) === -1
