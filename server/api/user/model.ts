@@ -9,11 +9,13 @@ const baseConfig = {
     password: {type: String, required: true, minLength: 3, maxLength: 100}
 }
 
-export const LocalAuthSchema = new Schema({...baseConfig})
+export const LocalAuthSchema = new Schema({...baseConfig}, {_id: false})
 
 export const RegisterUserSchema = new Schema({
     ...baseConfig,
     name: { required: true, type: String, minLength: 3, maxLength: 100 },
+}, {
+    _id: false
 })
 
 export const UserSchema = new Schema({

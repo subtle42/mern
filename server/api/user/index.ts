@@ -35,7 +35,7 @@ export const buildUserApis = (app: FastifyInstance) => {
         schema: {
             tags: ['Users'],
             response: {
-                200: UserSchema.toJSONSchema()
+                200: {'$ref': 'User'}
             }
         }
     }, ctrl.me)

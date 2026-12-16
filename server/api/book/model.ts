@@ -6,7 +6,7 @@ const baseSchema = {
     name: { type: String, required: true, minLength: 3, maxLength: 30 },
 }
 
-export const bookInputSchema = new Schema(baseSchema)
+export const bookInputSchema = new Schema(baseSchema, {_id: false})
 
 export const bookSchema = new Schema({
     ...baseSchema,

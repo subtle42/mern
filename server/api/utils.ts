@@ -93,12 +93,13 @@ const setValidators = (path: string, type: SchemaType, res: any) => {
             if (!res.required) res.required = []
             res.required.push(path)
         } 
-        if (key === 'max') res.properties[path] = {...res.properties[path], maximum: val}
-        if (key === 'min') res.properties[path] = {...res.properties[path], minimum: val}
-        if (key === 'maxLength') res.properties[path] = {...res.properties[path], maxLength: val}
-        if (key === 'minLength') res.properties[path] = {...res.properties[path], minLength: val}
-        if (key === 'minItems') res.properties[path] = {...res.properties[path], minItems: val}
-        if (key === 'maxItems') res.properties[path] = {...res.properties[path], maxItems: val}
+        if (key === 'max') res.properties[path].maximum = val
+        if (key === 'min') res.properties[path].minimum = val
+        if (key === 'maxLength') res.properties[path].maxLength = val
+        if (key === 'minLength') res.properties[path].minLength = val
+        if (key === 'minItems') res.properties[path].minItems = val
+        if (key === 'maxItems') res.properties[path].maxItems = val
+        if (key === 'format') res.format = val
     })
 }
 
