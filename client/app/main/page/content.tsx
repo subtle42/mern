@@ -13,28 +13,27 @@ interface Props {}
 
 export const PageContent: React.FunctionComponent<Props> = (props: Props) => {
     const page = usePage(store.getState().pages.selected || '')
-    const { width, containerRef, mounted } = useContainerWidth();
+    const { width, containerRef } = useContainerWidth();
     const {cellWidth, cellHeight} = calcGridCellDimensions({
-        cols:4,
-        rowHeight:150,
+        cols: page ? page.gridConfig.cols : 4,
+        rowHeight: 150,
         width: width,
-        margin: [10,10],
-        containerPadding: [10, 10]
+        margin: page ? page.gridConfig.margin as any : [10,10],
+        containerPadding: page ? page.gridConfig.containerPadding as any : [10, 10],
     })
 
     const buildGrid = (): React.JSX.Element => {
         if (!page) return <div />
 
         return <ReactGridLayout className='layout'
-            {...page}
-            gridConfig={{
-                cols: 4,
-                rowHeight: 150,
-                margin: [10,10],
-                containerPadding: [10, 10],
-            }}
+            gridConfig={page.gridConfig as any}
+            layout={page.layout}
             width={width}
-            dragConfig={{handle: '.card-title'}}
+            resizeConfig={page.resizeConfig}
+            dragConfig={{
+                handle: '.card-title',
+                ...page.dropConfig
+            }}
             onDragStop={(layout) => updatePage(Object.assign({}, page, { layout }))}
             onResizeStop={(layout, oldItem, newItem, placeholder, ev, element) => {
                 if (!newItem) throw Error('no newItem')
@@ -54,7 +53,6 @@ export const PageContent: React.FunctionComponent<Props> = (props: Props) => {
                 return <div
                     style={{ zIndex: 100 - layoutItem.y - layoutItem.x }}
                     key={layoutItem.i} >
-                        {/* <WidgetFn _id={layoutItem.i} /> */}
                     <Widget _id={layoutItem.i} />
                 </div>
             })}
@@ -62,6 +60,6 @@ export const PageContent: React.FunctionComponent<Props> = (props: Props) => {
     }
 
     return <div ref={containerRef}>
-        {mounted && buildGrid()}
+        {buildGrid()}
     </div>
 }
